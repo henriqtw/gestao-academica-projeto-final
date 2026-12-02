@@ -215,6 +215,8 @@ function App() {
             <Disciplinas
               disciplinas={disciplinas}
               setDisciplinas={setDisciplinas}
+              notas={notas}
+              setNotas={setNotas}
               semestre={semestre}
               setSemestre={setSemestre}
             />

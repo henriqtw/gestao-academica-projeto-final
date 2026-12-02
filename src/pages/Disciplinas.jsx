@@ -1,148 +1,134 @@
 import { useState } from 'react';
 
-function Disciplinas({ disciplinas, setDisciplinas, semestre, setSemestre }) {
-  const [modoForm, setModoForm] = useState(false);
-  const [editandoId, setEditandoId] = useState(null);
+function Disciplinas({
+  disciplinas,
+  setDisciplinas,
+  notas,
+  setNotas,
+  semestre,
+  setSemestre,
+}) {
   const [busca, setBusca] = useState('');
-  const [filtroSituacao, setFiltroSituacao] = useState('Todas');
+  const [modoForm, setModoForm] = useState(false);
+  const [editId, setEditId] = useState(null);
 
-  const [nome, setNome] = useState('');
   const [codigo, setCodigo] = useState('');
+  const [nome, setNome] = useState('');
   const [cargaHoraria, setCargaHoraria] = useState('');
   const [situacao, setSituacao] = useState('Ativa');
-  const [descricao, setDescricao] = useState('');
-  const [mensagem, setMensagem] = useState('');
+  const [erro, setErro] = useState('');
 
-  const disciplinasFiltradas = disciplinas.filter((disc) => {
-    const bateTexto =
-      disc.nome.toLowerCase().includes(busca.toLowerCase()) ||
-      disc.codigo.toLowerCase().includes(busca.toLowerCase());
-    const bateSituacao = filtroSituacao === 'Todas' || disc.situacao === filtroSituacao;
-    return bateTexto && bateSituacao;
-  });
-
-  const abrirNova = () => {
-    setEditandoId(null);
-    setNome('');
+  const abrirCadastro = () => {
+    setEditId(null);
     setCodigo('');
+    setNome('');
     setCargaHoraria('');
     setSituacao('Ativa');
-    setDescricao('');
-    setMensagem('');
+    setErro('');
     setModoForm(true);
   };
 
-  const abrirEditar = (disc) => {
-    setEditandoId(disc.id);
-    setNome(disc.nome);
+  const abrirEdicao = (disc) => {
+    setEditId(disc.id);
     setCodigo(disc.codigo);
-    setCargaHoraria(String(disc.cargaHoraria));
+    setNome(disc.nome);
+    setCargaHoraria(disc.cargaHoraria);
     setSituacao(disc.situacao);
-    setDescricao(disc.descricao || '');
-    setMensagem('');
+    setErro('');
     setModoForm(true);
+  };
+
+  const fecharForm = () => {
+    setModoForm(false);
+    setEditId(null);
+    setErro('');
+  };
+
+  const handleExcluir = (id, nomeDisciplina) => {
+    const confirmar = window.confirm(
+      `Tem certeza que deseja excluir a disciplina "${nomeDisciplina}"? As notas vinculadas a ela também serão removidas.`
+    );
+    if (!confirmar) return;
+
+    setDisciplinas(disciplinas.filter((d) => d.id !== id));
+    if (setNotas && notas) {
+      setNotas(notas.filter((n) => n.disciplinaId !== id));
+    }
+    fecharForm();
   };
 
   const handleSalvar = (e) => {
     e.preventDefault();
 
-    if (!nome.trim() || !codigo.trim() || !cargaHoraria) {
-      setMensagem('Erro: Preencha nome, código e carga horária.');
+    if (!codigo.trim() || !nome.trim() || !cargaHoraria) {
+      setErro('Preencha todos os campos obrigatórios (*).');
       return;
     }
 
-    const codigoDuplicado = disciplinas.find(
-      (d) => d.codigo.toLowerCase() === codigo.trim().toLowerCase() && d.id !== editandoId
+    const duplicada = disciplinas.find(
+      (d) =>
+        d.codigo.toLowerCase() === codigo.trim().toLowerCase() &&
+        d.id !== editId
     );
-    if (codigoDuplicado) {
-      setMensagem('Erro: Já existe uma disciplina com este código.');
+    if (duplicada) {
+      setErro('Já existe uma disciplina cadastrada com este código.');
       return;
     }
 
-    if (editandoId) {
+    const dados = {
+      codigo: codigo.trim().toUpperCase(),
+      nome: nome.trim(),
+      cargaHoraria: Number(cargaHoraria),
+      situacao,
+    };
+
+    if (editId) {
       setDisciplinas(
-        disciplinas.map((d) =>
-          d.id === editandoId
-            ? {
-                ...d,
-                nome: nome.trim(),
-                codigo: codigo.trim().toUpperCase(),
-                cargaHoraria: Number(cargaHoraria),
-                situacao,
-                descricao: descricao.trim(),
-              }
-            : d
-        )
+        disciplinas.map((d) => (d.id === editId ? { ...d, ...dados } : d))
       );
-      setMensagem('Disciplina atualizada com sucesso!');
     } else {
-      setDisciplinas([
-        ...disciplinas,
-        {
-          id: Date.now(),
-          codigo: codigo.trim().toUpperCase(),
-          nome: nome.trim(),
-          cargaHoraria: Number(cargaHoraria),
-          situacao,
-          descricao: descricao.trim(),
-        },
-      ]);
-      setMensagem('Disciplina cadastrada com sucesso!');
+      setDisciplinas([...disciplinas, { id: Date.now(), ...dados }]);
     }
 
-    setModoForm(false);
-    setEditandoId(null);
+    fecharForm();
   };
 
-  const alternarSituacao = (id) => {
-    setDisciplinas(
-      disciplinas.map((disc) =>
-        disc.id === id
-          ? { ...disc, situacao: disc.situacao === 'Ativa' ? 'Inativa' : 'Ativa' }
-          : disc
-      )
-    );
-  };
+  const filtradas = disciplinas.filter(
+    (d) =>
+      d.nome.toLowerCase().includes(busca.toLowerCase()) ||
+      d.codigo.toLowerCase().includes(busca.toLowerCase())
+  );
 
   if (modoForm) {
     return (
       <>
-        <p className="crumb">
-          <a
-            href="#voltar"
-            onClick={(e) => {
-              e.preventDefault();
-              setModoForm(false);
-              setMensagem('');
-            }}
-          >
-            ← Disciplinas
-          </a>{' '}
-          / {editandoId ? 'Editar disciplina' : 'Nova disciplina'}
-        </p>
-        <h1>{editandoId ? 'Editar disciplina' : 'Nova disciplina'}</h1>
-        <p className="sub">Preencha os dados para adicionar ou editar uma disciplina da instituição.</p>
-
-        {mensagem && (
-          <p style={{ color: 'crimson', fontWeight: 'bold', margin: '12px 0' }}>{mensagem}</p>
-        )}
-
-        <form className="card" style={{ marginTop: '18px' }} onSubmit={handleSalvar}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3>Dados da disciplina</h3>
-            <small style={{ color: '#64748b' }}>* Campos obrigatórios</small>
+        <div className="sub-top-bar">
+          <div>
+            <div className="crumb">
+              Disciplinas &gt; {editId ? 'Editar Disciplina' : 'Nova Disciplina'}
+            </div>
+            <h1>{editId ? 'Editar Disciplina' : 'Nova Disciplina'}</h1>
           </div>
+          <select
+            className="semester-select"
+            value={semestre}
+            onChange={(e) => setSemestre(e.target.value)}
+          >
+            <option value="1º Semestre (2026)">1º Semestre (2026)</option>
+            <option value="2º Semestre (2026)">2º Semestre (2026)</option>
+          </select>
+        </div>
 
-          <label>Nome da disciplina *</label>
-          <input
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            placeholder="Digite o nome da disciplina"
-          />
+        <form className="card-gray" onSubmit={handleSalvar}>
+          {erro && (
+            <p style={{ color: 'crimson', fontWeight: 'bold', marginBottom: '12px' }}>
+              {erro}
+            </p>
+          )}
 
           <div className="row">
             <div>
-              <label>Código *</label>
+              <label>Código da Disciplina *</label>
               <input
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
@@ -150,39 +136,62 @@ function Disciplinas({ disciplinas, setDisciplinas, semestre, setSemestre }) {
               />
             </div>
             <div>
-              <label>Carga horária (h) *</label>
+              <label>Carga Horária (horas) *</label>
               <input
                 type="number"
+                min="1"
                 value={cargaHoraria}
                 onChange={(e) => setCargaHoraria(e.target.value)}
                 placeholder="Ex.: 80"
               />
             </div>
+          </div>
+
+          <div className="row">
+            <div>
+              <label>Nome da Disciplina *</label>
+              <input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex.: Matemática"
+              />
+            </div>
             <div>
               <label>Situação *</label>
-              <select value={situacao} onChange={(e) => setSituacao(e.target.value)}>
+              <select
+                value={situacao}
+                onChange={(e) => setSituacao(e.target.value)}
+              >
                 <option value="Ativa">Ativa</option>
                 <option value="Inativa">Inativa</option>
               </select>
             </div>
           </div>
 
-          <label>Descrição (opcional)</label>
-          <textarea
-            rows="4"
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Descreva os conteúdos e objetivos da disciplina"
-          />
+          <div
+            className="acts"
+            style={{
+              justifyContent: editId ? 'space-between' : 'flex-end',
+              alignItems: 'center',
+            }}
+          >
+            {editId && (
+              <button
+                type="button"
+                className="btn"
+                style={{ background: '#dc2626', color: '#fff' }}
+                onClick={() => handleExcluir(editId, nome)}
+              >
+                Excluir Disciplina
+              </button>
+            )}
 
-          <div className="acts" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <small style={{ color: '#64748b' }}>Confira os dados antes de concluir o cadastro.</small>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button type="button" className="btn ghost" onClick={() => setModoForm(false)}>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button type="button" className="btn ghost" onClick={fecharForm}>
                 Cancelar
               </button>
               <button type="submit" className="btn">
-                {editandoId ? 'Salvar alterações' : 'Cadastrar disciplina'}
+                Salvar
               </button>
             </div>
           </div>
@@ -191,93 +200,81 @@ function Disciplinas({ disciplinas, setDisciplinas, semestre, setSemestre }) {
     );
   }
 
-  const ativasCount = disciplinas.filter((d) => d.situacao === 'Ativa').length;
-  const inativasCount = disciplinas.length - ativasCount;
-
   return (
     <>
       <div className="sub-top-bar">
         <div>
           <h1>Disciplinas</h1>
-          <p className="sub">Cadastre, edite e gerencie as disciplinas da instituição</p>
+          <p className="sub">Gerencie as matérias da instituição</p>
         </div>
-        <select className="semester-select" value={semestre} onChange={(e) => setSemestre(e.target.value)}>
+        <select
+          className="semester-select"
+          value={semestre}
+          onChange={(e) => setSemestre(e.target.value)}
+        >
           <option value="1º Semestre (2026)">1º Semestre (2026)</option>
           <option value="2º Semestre (2026)">2º Semestre (2026)</option>
         </select>
       </div>
 
-      {mensagem && (
-        <p style={{ color: '#16a34a', fontWeight: 'bold', marginBottom: '12px' }}>{mensagem}</p>
-      )}
-
       <div className="bar">
         <div className="search-wrap">
           <span className="search-icon">🔍</span>
           <input
-            type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Busque por nome ou código..."
+            placeholder="Buscar disciplina por nome ou código..."
           />
         </div>
-        <select
-          style={{ maxWidth: '200px', background: '#fff' }}
-          value={filtroSituacao}
-          onChange={(e) => setFiltroSituacao(e.target.value)}
-        >
-          <option value="Todas">Todas as situações</option>
-          <option value="Ativa">Ativa</option>
-          <option value="Inativa">Inativa</option>
-        </select>
-        <button className="btn" onClick={abrirNova}>
-          + Nova disciplina
+        <button className="btn" onClick={abrirCadastro}>
+          + Nova Disciplina
         </button>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <h3>Disciplinas cadastradas</h3>
-        <small style={{ color: '#64748b' }}>
-          {disciplinas.length} disciplinas · {ativasCount} ativas · {inativasCount} inativa(s)
-        </small>
-      </div>
-
-      <div className="card wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Disciplina</th>
-              <th>Carga horária</th>
-              <th>Situação</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {disciplinasFiltradas.map((disc) => (
-              <tr key={disc.id}>
-                <td style={{ color: '#475569' }}>{disc.codigo}</td>
-                <td>{disc.nome}</td>
-                <td>{disc.cargaHoraria} h</td>
-                <td>
-                  <span className={`tag ${disc.situacao === 'Inativa' ? 'neutral' : ''}`}>
-                    {disc.situacao}
-                  </span>
-                </td>
-                <td>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <button className="mini" onClick={() => abrirEditar(disc)}>
-                      Editar
-                    </button>
-                    <button className="mini link-btn" onClick={() => alternarSituacao(disc.id)}>
-                      {disc.situacao === 'Ativa' ? 'Inativar' : 'Reativar'}
-                    </button>
-                  </div>
-                </td>
+      <div className="card">
+        <div className="wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Carga Horária</th>
+                <th>Status</th>
+                <th>Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtradas.map((d) => (
+                <tr key={d.id}>
+                  <td>{d.codigo}</td>
+                  <td>{d.nome}</td>
+                  <td>{d.cargaHoraria}h</td>
+                  <td>
+                    <span className={`tag ${d.situacao === 'Inativa' ? 'b' : ''}`}>
+                      {d.situacao}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      className="mini icon-btn"
+                      title="Editar"
+                      onClick={() => abrirEdicao(d)}
+                    >
+                      ✏️
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtradas.length === 0 && (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', color: 'var(--mut)' }}>
+                    Nenhuma disciplina encontrada.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );
