@@ -1,12 +1,25 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
-function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
+function Login({
+  usuarios,
+  setUsuarios,
+  setUsuarioLogado,
+  alunos,
+  setAlunos,
+  cursos = [],
+  setCursoAtivoId,
+}) {
+  const { t, idioma, setIdioma } = useLanguage();
+  const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
+
   const [modo, setModo] = useState('login');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [matricula, setMatricula] = useState('');
-  const [turma, setTurma] = useState('');
+  const [cursoId, setCursoId] = useState(cursos[0]?.id || 'ds');
+  const [turma, setTurma] = useState(cursos[0]?.sala || '');
   const [mensagem, setMensagem] = useState('');
 
   const trocarModo = (novoModo) => {
@@ -16,7 +29,17 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
     setEmail('');
     setSenha('');
     setMatricula('');
-    setTurma('');
+    const primeiroCurso = cursos[0];
+    setCursoId(primeiroCurso?.id || 'ds');
+    setTurma(primeiroCurso?.sala || '');
+  };
+
+  const handleSelecionarCursoCadastro = (novoCursoId) => {
+    setCursoId(novoCursoId);
+    const encontrado = cursos.find((c) => c.id === novoCursoId);
+    if (encontrado?.sala) {
+      setTurma(encontrado.sala);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -27,15 +50,24 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
         (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.senha === senha
       );
       if (!encontrado) {
-        setMensagem('Erro: E-mail ou senha inválidos.');
+        setMensagem(t('login_erro'));
         return;
+      }
+      if (encontrado.cursoId && setCursoAtivoId) {
+        setCursoAtivoId(encontrado.cursoId);
       }
       setUsuarioLogado(encontrado);
       return;
     }
 
     if (!nome.trim() || !email.trim() || !senha.trim()) {
-      setMensagem('Erro: Preencha nome, e-mail e senha.');
+      setMensagem(
+        tr(
+          'Erro: Preencha nome, e-mail e senha.',
+          'Error: Please enter name, email, and password.',
+          'Error: Completa nombre, correo y contraseña.'
+        )
+      );
       return;
     }
 
@@ -43,7 +75,13 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
       (u) => u.email.toLowerCase() === email.trim().toLowerCase()
     );
     if (emailExiste) {
-      setMensagem('Erro: Este e-mail já está cadastrado.');
+      setMensagem(
+        tr(
+          'Erro: Este e-mail já está cadastrado.',
+          'Error: This email is already registered.',
+          'Error: Este correo ya está registrado.'
+        )
+      );
       return;
     }
 
@@ -53,15 +91,28 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
         { id: Date.now(), nome: nome.trim(), email: email.trim(), senha, tipo: 'Admin' },
       ]);
       trocarModo('login');
-      setMensagem('Admin cadastrado! Faça login para entrar.');
+      setMensagem(
+        tr(
+          'Admin cadastrado! Faça login para entrar.',
+          'Admin registered! Sign in to continue.',
+          '¡Admin registrado! Inicia sesión para entrar.'
+        )
+      );
       return;
     }
 
     if (modo === 'aluno') {
       if (!matricula.trim() || !turma) {
-        setMensagem('Erro: Preencha RA/matrícula e turma.');
+        setMensagem(
+          tr(
+            'Erro: Preencha RA/matrícula e sala/turma.',
+            'Error: Please enter student ID and room/class.',
+            'Error: Completa matrícula y sala/grupo.'
+          )
+        );
         return;
       }
+      const cursoSelecionado = cursos.find((c) => c.id === cursoId) || cursos[0];
       const novoId = Date.now();
       setUsuarios([
         ...usuarios,
@@ -71,6 +122,8 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
           email: email.trim(),
           senha,
           tipo: 'Aluno',
+          cursoId: cursoSelecionado?.id || cursoId,
+          curso: cursoSelecionado?.nome || 'Desenvolvimento de Sistemas',
           matricula: matricula.trim(),
           turma,
         },
@@ -79,6 +132,8 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
         ...alunos,
         {
           id: novoId,
+          cursoId: cursoSelecionado?.id || cursoId,
+          curso: cursoSelecionado?.nome || 'Desenvolvimento de Sistemas',
           nome: nome.trim(),
           email: email.trim(),
           matricula: matricula.trim(),
@@ -88,7 +143,13 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
         },
       ]);
       trocarModo('login');
-      setMensagem('Aluno cadastrado! Faça login para entrar.');
+      setMensagem(
+        tr(
+          'Aluno cadastrado! Faça login para entrar.',
+          'Student registered! Sign in to continue.',
+          '¡Alumno registrado! Inicia sesión para entrar.'
+        )
+      );
     }
   };
 
@@ -101,17 +162,48 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
             alt="SABER - Sistema Acadêmico"
             style={{ width: '230px', maxWidth: '100%', height: 'auto' }}
           />
-          <h2>SEU FUTURO COMEÇA AQUI.</h2>
+          <h2>
+            {tr(
+              'SEU FUTURO COMEÇA AQUI.',
+              'YOUR FUTURE STARTS HERE.',
+              'TU FUTURO COMIENZA AQUÍ.'
+            )}
+          </h2>
           <p>
-            Acompanhe seu desempenho, consulte suas notas e fique por dentro de
-            todas as suas informações acadêmicas em um só lugar.
+            {tr(
+              'Acompanhe seu desempenho, consulte suas notas e fique por dentro de todas as suas informações acadêmicas em um só lugar.',
+              'Track your performance, check your grades, and stay on top of all your academic information in one place.',
+              'Sigue tu rendimiento, consulta tus notas y mantente al día con toda tu información académica en un solo lugar.'
+            )}
           </p>
           <span className="btn" style={{ background: '#2f6df0', alignSelf: 'flex-start' }}>
-            Educação que conecta resultados
+            {tr(
+              'Educação que conecta resultados',
+              'Education that connects results',
+              'Educación que conecta resultados'
+            )}
           </span>
         </section>
 
         <form className="form" onSubmit={handleSubmit}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px', marginBottom: '8px' }}>
+            {['pt', 'en', 'es'].map((cod) => (
+              <button
+                key={cod}
+                type="button"
+                className="mini"
+                style={{
+                  background: idioma === cod ? 'var(--blue)' : undefined,
+                  color: idioma === cod ? '#fff' : undefined,
+                  borderColor: idioma === cod ? 'var(--blue)' : undefined,
+                }}
+                onClick={() => setIdioma(cod)}
+              >
+                {cod.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
           <img
             src="/simbolo-saber.png"
             alt="Símbolo SABER"
@@ -125,7 +217,7 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
               style={{ flex: 1 }}
               onClick={() => trocarModo('login')}
             >
-              Entrar
+              {t('login_entrar')}
             </button>
             <button
               type="button"
@@ -141,25 +233,38 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
               style={{ flex: 1 }}
               onClick={() => trocarModo('aluno')}
             >
-              + Aluno
+              {tr('+ Aluno', '+ Student', '+ Alumno')}
             </button>
           </div>
 
           <h2 style={{ textAlign: 'center', color: 'var(--navy)' }}>
-            {modo === 'login' && 'Acesse sua conta'}
-            {modo === 'admin' && 'Cadastro de Admin'}
-            {modo === 'aluno' && 'Cadastro de Aluno'}
+            {modo === 'login' && t('login_titulo')}
+            {modo === 'admin' && tr('Cadastro de Admin', 'Admin Registration', 'Registro de Admin')}
+            {modo === 'aluno' && tr('Cadastro de Aluno', 'Student Registration', 'Registro de Alumno')}
           </h2>
           <p className="sub" style={{ textAlign: 'center', marginBottom: '14px' }}>
             {modo === 'login'
-              ? 'Entre com suas credenciais institucionais.'
-              : 'Preencha os dados para criar um novo acesso.'}
+              ? tr(
+                  'Entre com suas credenciais institucionais.',
+                  'Sign in with your institutional credentials.',
+                  'Ingresa con tus credenciales institucionales.'
+                )
+              : tr(
+                  'Preencha os dados para criar um novo acesso.',
+                  'Fill in the details to create a new account.',
+                  'Completa los datos para crear un nuevo acceso.'
+                )}
           </p>
 
           {mensagem && (
             <p
               style={{
-                color: mensagem.startsWith('Erro') ? 'crimson' : '#16a34a',
+                color:
+                  mensagem.startsWith('Erro') ||
+                  mensagem.startsWith('Error') ||
+                  mensagem === t('login_erro')
+                    ? 'crimson'
+                    : '#16a34a',
                 fontSize: '13px',
                 fontWeight: 'bold',
                 textAlign: 'center',
@@ -172,16 +277,16 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
 
           {modo !== 'login' && (
             <>
-              <label>Nome completo *</label>
+              <label>{t('perfil_nome')}</label>
               <input
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="Digite o nome completo"
+                placeholder={tr('Digite o nome completo', 'Enter full name', 'Ingresa el nombre completo')}
               />
             </>
           )}
 
-          <label>E-mail institucional *</label>
+          <label>{t('login_email')} *</label>
           <input
             type="email"
             value={email}
@@ -190,38 +295,56 @@ function Login({ usuarios, setUsuarios, setUsuarioLogado, alunos, setAlunos }) {
           />
 
           {modo === 'aluno' && (
-            <div className="row">
-              <div>
-                <label>RA / Matrícula *</label>
-                <input
-                  value={matricula}
-                  onChange={(e) => setMatricula(e.target.value)}
-                  placeholder="Ex.: 202601"
-                />
+            <>
+              {cursos.length > 0 && (
+                <>
+                  <label>{tr('Curso *', 'Course *', 'Curso *')}</label>
+                  <select
+                    value={cursoId}
+                    onChange={(e) => handleSelecionarCursoCadastro(e.target.value)}
+                  >
+                    {cursos.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome} ({c.sala})
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+
+              <div className="row">
+                <div>
+                  <label>{tr('RA / Matrícula *', 'Student ID *', 'Matrícula *')}</label>
+                  <input
+                    value={matricula}
+                    onChange={(e) => setMatricula(e.target.value)}
+                    placeholder="Ex.: 202601"
+                  />
+                </div>
+                <div>
+                  <label>{tr('Sala / Turma *', 'Room / Class *', 'Sala / Grupo *')}</label>
+                  <input
+                    value={turma}
+                    onChange={(e) => setTurma(e.target.value)}
+                    placeholder="Ex.: 2º DS"
+                  />
+                </div>
               </div>
-              <div>
-                <label>Turma *</label>
-                <select value={turma} onChange={(e) => setTurma(e.target.value)}>
-                  <option value="">Selecione</option>
-                  <option value="1º A">1º A</option>
-                  <option value="2º A">2º A</option>
-                  <option value="3º A">3º A</option>
-                  <option value="DEV2_SESI">DEV2_SESI</option>
-                </select>
-              </div>
-            </div>
+            </>
           )}
 
-          <label>Senha *</label>
+          <label>{t('login_senha')} *</label>
           <input
             type="password"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
-            placeholder="Digite sua senha"
+            placeholder={t('login_senha_ph')}
           />
 
           <button className="btn" type="submit" style={{ marginTop: '20px', width: '100%' }}>
-            {modo === 'login' ? 'Entrar' : 'Concluir Cadastro'}
+            {modo === 'login'
+              ? t('login_entrar')
+              : tr('Concluir Cadastro', 'Complete Registration', 'Completar Registro')}
           </button>
         </form>
       </div>

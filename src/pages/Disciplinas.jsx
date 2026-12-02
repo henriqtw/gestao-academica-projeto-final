@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 function Disciplinas({
   disciplinas,
@@ -7,7 +8,11 @@ function Disciplinas({
   setNotas,
   semestre,
   setSemestre,
+  cursoAtivo,
 }) {
+  const { t, idioma, formatarSemestre } = useLanguage();
+  const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
+
   const [busca, setBusca] = useState('');
   const [modoForm, setModoForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -46,7 +51,11 @@ function Disciplinas({
 
   const handleExcluir = (id, nomeDisciplina) => {
     const confirmar = window.confirm(
-      `Tem certeza que deseja excluir a disciplina "${nomeDisciplina}"? As notas vinculadas a ela também serão removidas.`
+      tr(
+        `Tem certeza que deseja excluir a disciplina "${nomeDisciplina}"? As notas vinculadas a ela também serão removidas.`,
+        `Are you sure you want to delete "${nomeDisciplina}"? Linked grades will also be removed.`,
+        `¿Seguro que deseas eliminar "${nomeDisciplina}"? También se eliminarán sus notas.`
+      )
     );
     if (!confirmar) return;
 
@@ -61,7 +70,13 @@ function Disciplinas({
     e.preventDefault();
 
     if (!codigo.trim() || !nome.trim() || !cargaHoraria) {
-      setErro('Preencha todos os campos obrigatórios (*).');
+      setErro(
+        tr(
+          'Preencha todos os campos obrigatórios (*).',
+          'Please fill in all required fields (*).',
+          'Completa todos los campos obligatorios (*).'
+        )
+      );
       return;
     }
 
@@ -71,11 +86,19 @@ function Disciplinas({
         d.id !== editId
     );
     if (duplicada) {
-      setErro('Já existe uma disciplina cadastrada com este código.');
+      setErro(
+        tr(
+          'Já existe uma disciplina cadastrada com este código neste curso.',
+          'A subject with this code already exists in this course.',
+          'Ya existe una asignatura con este código en este curso.'
+        )
+      );
       return;
     }
 
     const dados = {
+      cursoId: cursoAtivo?.id || 'ds',
+      curso: cursoAtivo?.nome || 'Desenvolvimento de Sistemas',
       codigo: codigo.trim().toUpperCase(),
       nome: nome.trim(),
       cargaHoraria: Number(cargaHoraria),
@@ -100,35 +123,44 @@ function Disciplinas({
   );
 
   if (modoForm) {
+    const tituloForm = editId
+      ? tr('Editar Disciplina', 'Edit Subject', 'Editar Asignatura')
+      : tr('Nova Disciplina', 'New Subject', 'Nueva Asignatura');
+
     return (
       <>
         <div className="sub-top-bar">
           <div>
             <div className="crumb">
-              Disciplinas &gt; {editId ? 'Editar Disciplina' : 'Nova Disciplina'}
+              {t('disc_titulo')} &gt; {tituloForm}
             </div>
-            <h1>{editId ? 'Editar Disciplina' : 'Nova Disciplina'}</h1>
+            <h1>{tituloForm}</h1>
+            {cursoAtivo && (
+              <p className="sub">
+                🎓 {cursoAtivo.nome} ({cursoAtivo.sala})
+              </p>
+            )}
           </div>
           <select
             className="semester-select"
             value={semestre}
             onChange={(e) => setSemestre(e.target.value)}
           >
-            <option value="1º Semestre (2026)">1º Semestre (2026)</option>
-            <option value="2º Semestre (2026)">2º Semestre (2026)</option>
+            <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
+            <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
           </select>
         </div>
 
         <form className="card-gray" onSubmit={handleSalvar}>
           {erro && (
-            <p style={{ color: 'crimson', fontWeight: 'bold', marginBottom: '12px' }}>
+            <p style={{ color: '#ef4444', fontWeight: 'bold', marginBottom: '12px' }}>
               {erro}
             </p>
           )}
 
           <div className="row">
             <div>
-              <label>Código da Disciplina *</label>
+              <label>{tr('Código da Disciplina *', 'Subject Code *', 'Código de Asignatura *')}</label>
               <input
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
@@ -136,7 +168,7 @@ function Disciplinas({
               />
             </div>
             <div>
-              <label>Carga Horária (horas) *</label>
+              <label>{tr('Carga Horária (horas) *', 'Workload (hours) *', 'Carga Horaria (horas) *')}</label>
               <input
                 type="number"
                 min="1"
@@ -149,21 +181,21 @@ function Disciplinas({
 
           <div className="row">
             <div>
-              <label>Nome da Disciplina *</label>
+              <label>{tr('Nome da Disciplina *', 'Subject Name *', 'Nombre de Asignatura *')}</label>
               <input
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex.: Matemática"
+                placeholder={tr('Ex.: Matemática', 'Ex.: Mathematics', 'Ej.: Matemáticas')}
               />
             </div>
             <div>
-              <label>Situação *</label>
+              <label>{t('notas_col_situacao')} *</label>
               <select
                 value={situacao}
                 onChange={(e) => setSituacao(e.target.value)}
               >
-                <option value="Ativa">Ativa</option>
-                <option value="Inativa">Inativa</option>
+                <option value="Ativa">{t('status_ativa')}</option>
+                <option value="Inativa">{t('status_inativa')}</option>
               </select>
             </div>
           </div>
@@ -182,16 +214,16 @@ function Disciplinas({
                 style={{ background: '#dc2626', color: '#fff' }}
                 onClick={() => handleExcluir(editId, nome)}
               >
-                Excluir Disciplina
+                {tr('Excluir Disciplina', 'Delete Subject', 'Eliminar Asignatura')}
               </button>
             )}
 
             <div style={{ display: 'flex', gap: '12px' }}>
               <button type="button" className="btn ghost" onClick={fecharForm}>
-                Cancelar
+                {t('btn_cancelar')}
               </button>
               <button type="submit" className="btn">
-                Salvar
+                {t('btn_salvar')}
               </button>
             </div>
           </div>
@@ -204,16 +236,19 @@ function Disciplinas({
     <>
       <div className="sub-top-bar">
         <div>
-          <h1>Disciplinas</h1>
-          <p className="sub">Gerencie as matérias da instituição</p>
+          <h1>{t('disc_titulo')}</h1>
+          <p className="sub">
+            {cursoAtivo ? `🎓 ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
+            {t('disc_sub')}
+          </p>
         </div>
         <select
           className="semester-select"
           value={semestre}
           onChange={(e) => setSemestre(e.target.value)}
         >
-          <option value="1º Semestre (2026)">1º Semestre (2026)</option>
-          <option value="2º Semestre (2026)">2º Semestre (2026)</option>
+          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
+          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
         </select>
       </div>
 
@@ -223,11 +258,11 @@ function Disciplinas({
           <input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar disciplina por nome ou código..."
+            placeholder={t('disc_busca_ph')}
           />
         </div>
         <button className="btn" onClick={abrirCadastro}>
-          + Nova Disciplina
+          {t('disc_nova')}
         </button>
       </div>
 
@@ -236,11 +271,11 @@ function Disciplinas({
           <table>
             <thead>
               <tr>
-                <th>Código</th>
-                <th>Nome</th>
-                <th>Carga Horária</th>
-                <th>Status</th>
-                <th>Ações</th>
+                <th>{t('notas_col_codigo')}</th>
+                <th>{tr('Nome', 'Name', 'Nombre')}</th>
+                <th>{t('notas_col_carga')}</th>
+                <th>{t('notas_col_situacao')}</th>
+                <th>{tr('Ações', 'Actions', 'Acciones')}</th>
               </tr>
             </thead>
             <tbody>
@@ -251,13 +286,13 @@ function Disciplinas({
                   <td>{d.cargaHoraria}h</td>
                   <td>
                     <span className={`tag ${d.situacao === 'Inativa' ? 'b' : ''}`}>
-                      {d.situacao}
+                      {d.situacao === 'Inativa' ? t('status_inativa') : t('status_ativa')}
                     </span>
                   </td>
                   <td>
                     <button
                       className="mini icon-btn"
-                      title="Editar"
+                      title={tr('Editar', 'Edit', 'Editar')}
                       onClick={() => abrirEdicao(d)}
                     >
                       ✏️
@@ -268,7 +303,11 @@ function Disciplinas({
               {filtradas.length === 0 && (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', color: 'var(--mut)' }}>
-                    Nenhuma disciplina encontrada.
+                    {tr(
+                      'Nenhuma disciplina encontrada neste curso.',
+                      'No subjects found in this course.',
+                      'No se encontraron asignaturas en este curso.'
+                    )}
                   </td>
                 </tr>
               )}
