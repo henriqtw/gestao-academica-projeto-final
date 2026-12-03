@@ -1,18 +1,44 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
-const MESES = [
-  'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
-  'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO',
-];
+const MESES_IDIOMA = {
+  pt: [
+    'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+    'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO',
+  ],
+  en: [
+    'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+    'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+  ],
+  es: [
+    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+  ],
+};
+
+const DIAS_SEMANA_IDIOMA = {
+  pt: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+};
 
 function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre, setNotificacoes }) {
+  const { t, idioma, formatarSemestre } = useLanguage();
+  const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
+
   const isAdmin = usuarioLogado?.tipo === 'Admin';
-  const [mesAtual, setMesAtual] = useState(10); // Novembro
-  const [anoAtual, setAnoAtual] = useState(2026);
-  const [diaSelecionado, setDiaSelecionado] = useState('2026-11-14');
+  const meses = MESES_IDIOMA[idioma] || MESES_IDIOMA.pt;
+  const diasSemana = DIAS_SEMANA_IDIOMA[idioma] || DIAS_SEMANA_IDIOMA.pt;
+
+  const hoje = new Date();
+  const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+  const [mesAtual, setMesAtual] = useState(hoje.getMonth());
+  const [anoAtual, setAnoAtual] = useState(hoje.getFullYear());
+  const [diaSelecionado, setDiaSelecionado] = useState(hojeISO);
 
   const [titulo, setTitulo] = useState('');
-  const [dataEvento, setDataEvento] = useState('2026-11-20');
+  const [dataEvento, setDataEvento] = useState(hojeISO);
   const [horario, setHorario] = useState('14:00');
   const [tipo, setTipo] = useState('Prova');
   const [mensagem, setMensagem] = useState('');
@@ -29,6 +55,14 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
     }
     setMesAtual(novoMes);
     setAnoAtual(novoAno);
+  };
+
+  const irParaHoje = () => {
+    const agora = new Date();
+    const agoraISO = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    setMesAtual(agora.getMonth());
+    setAnoAtual(agora.getFullYear());
+    setDiaSelecionado(agoraISO);
   };
 
   const primeiroDiaSemana = (new Date(anoAtual, mesAtual, 1).getDay() + 6) % 7;
@@ -50,29 +84,41 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
   const handleAdicionarEvento = (e) => {
     e.preventDefault();
     if (!titulo.trim() || !dataEvento) {
-      setMensagem('Erro: Preencha o título e a data do evento.');
+      setMensagem(
+        tr(
+          'Erro: Preencha o título e a data do evento.',
+          'Error: Please enter event title and date.',
+          'Error: Ingresa el título y la fecha del evento.'
+        )
+      );
       return;
     }
     const novo = {
       id: Date.now(),
       titulo: titulo.trim(),
       data: dataEvento,
-      horario: horario.trim() || 'Dia todo',
+      horario: horario.trim() || tr('Dia todo', 'All day', 'Todo el día'),
       tipo,
     };
     setEventos([...eventos, novo]);
     setNotificacoes((prev) => [
       {
         id: Date.now(),
-        titulo: `Novo evento: ${novo.titulo}`,
-        descricao: `${novo.tipo} marcado para ${novo.data.split('-').reverse().join('/')} (${novo.horario}).`,
-        data: 'Agora',
+        titulo: `${tr('Novo evento', 'New event', 'Nuevo evento')}: ${novo.titulo}`,
+        descricao: `${novo.tipo} — ${novo.data.split('-').reverse().join('/')} (${novo.horario}).`,
+        data: tr('Agora', 'Now', 'Ahora'),
         lida: false,
       },
       ...prev,
     ]);
     setTitulo('');
-    setMensagem('Evento adicionado ao calendário!');
+    setMensagem(
+      tr(
+        'Evento adicionado ao calendário!',
+        'Event added to calendar!',
+        '¡Evento agregado al calendario!'
+      )
+    );
   };
 
   const excluirEvento = (id) => {
@@ -90,46 +136,60 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
     <>
       <div className="sub-top-bar">
         <div>
-          <h1>{isAdmin ? 'Calendário Acadêmico' : 'Meu calendário'}</h1>
+          <h1>{isAdmin ? t('cal_titulo') : tr('Meu calendário', 'My Calendar', 'Mi calendario')}</h1>
           <p className="sub">
             {isAdmin
-              ? 'Adicione provas, trabalhos e reuniões para toda a instituição'
-              : 'Acompanhe suas atividades e provas'}
+              ? t('cal_sub')
+              : tr(
+                  'Acompanhe suas atividades e provas',
+                  'Track your assignments and exams',
+                  'Sigue tus actividades y exámenes'
+                )}
           </p>
         </div>
-        <select className="semester-select" value={semestre} onChange={(e) => setSemestre(e.target.value)}>
-          <option value="1º Semestre (2026)">1º Semestre (2026)</option>
-          <option value="2º Semestre (2026)">2º Semestre (2026)</option>
+        <select
+          className="semester-select"
+          value={semestre}
+          onChange={(e) => setSemestre(e.target.value)}
+        >
+          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
+          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
         </select>
       </div>
 
       {isAdmin && (
         <form className="card" style={{ marginBottom: '22px' }} onSubmit={handleAdicionarEvento}>
-          <h3>Adicionar novo evento</h3>
+          <h3>{tr('Adicionar novo evento', 'Add new event', 'Agregar nuevo evento')}</h3>
           {mensagem && (
-            <p style={{ color: mensagem.startsWith('Erro') ? 'crimson' : '#16a34a', fontWeight: 'bold', marginTop: '8px' }}>
+            <p
+              style={{
+                color: mensagem.startsWith('Erro') || mensagem.startsWith('Error') ? '#ef4444' : '#16a34a',
+                fontWeight: 'bold',
+                marginTop: '8px',
+              }}
+            >
               {mensagem}
             </p>
           )}
           <div className="row">
             <div>
-              <label>Título do evento *</label>
+              <label>{tr('Título do evento *', 'Event title *', 'Título del evento *')}</label>
               <input
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex.: Prova de Matemática"
+                placeholder={tr('Ex.: Prova de Matemática', 'Ex.: Math Exam', 'Ej.: Examen de Matemáticas')}
               />
             </div>
             <div>
-              <label>Tipo *</label>
+              <label>{tr('Tipo *', 'Type *', 'Tipo *')}</label>
               <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                <option value="Prova">Prova</option>
-                <option value="Trabalho">Trabalho</option>
-                <option value="Reunião">Reunião</option>
+                <option value="Prova">{tr('Prova', 'Exam', 'Examen')}</option>
+                <option value="Trabalho">{tr('Trabalho', 'Assignment', 'Trabajo')}</option>
+                <option value="Reunião">{tr('Reunião', 'Meeting', 'Reunión')}</option>
               </select>
             </div>
             <div>
-              <label>Data *</label>
+              <label>{tr('Data *', 'Date *', 'Fecha *')}</label>
               <input
                 type="date"
                 value={dataEvento}
@@ -137,17 +197,17 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
               />
             </div>
             <div>
-              <label>Horário / Observação</label>
+              <label>{tr('Horário / Observação', 'Time / Note', 'Horario / Nota')}</label>
               <input
                 value={horario}
                 onChange={(e) => setHorario(e.target.value)}
-                placeholder="Ex.: 14:00 ou Prazo Final"
+                placeholder={tr('Ex.: 14:00 ou Prazo Final', 'Ex.: 14:00 or Deadline', 'Ej.: 14:00 o Fecha límite')}
               />
             </div>
           </div>
           <div className="acts">
             <button type="submit" className="btn">
-              + Adicionar ao Calendário
+              {t('cal_novo')}
             </button>
           </div>
         </form>
@@ -157,27 +217,31 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
         <div className="card-gray">
           <div className="cal-header">
             <button type="button" className="cal-nav" onClick={() => mudarMes(-1)}>‹</button>
-            <span>{MESES[mesAtual]} {anoAtual}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span>{meses[mesAtual]} {anoAtual}</span>
+              <button type="button" className="mini" onClick={irParaHoje}>
+                {tr('Hoje', 'Today', 'Hoy')}
+              </button>
+            </div>
             <button type="button" className="cal-nav" onClick={() => mudarMes(1)}>›</button>
           </div>
 
           <div className="cal-grid">
-            <b>Seg</b>
-            <b>Ter</b>
-            <b>Qua</b>
-            <b>Qui</b>
-            <b>Sex</b>
-            <b>Sab</b>
-            <b>Dom</b>
+            {diasSemana.map((dia) => (
+              <b key={dia}>{dia}</b>
+            ))}
 
             {celulas.map((cel, idx) => {
               const temEvento = cel.atual && eventos.some((ev) => ev.data === cel.iso);
               const selecionado = cel.atual && cel.iso === diaSelecionado;
+              const ehHoje = cel.atual && cel.iso === hojeISO;
               return (
                 <span
                   key={idx}
                   className={`cal-day ${!cel.atual ? 'dim' : ''} ${selecionado ? 'active' : ''} ${temEvento ? 'has-event' : ''}`}
+                  style={ehHoje && !selecionado ? { border: '2px solid #2f6df0', fontWeight: 'bold' } : undefined}
                   onClick={() => cel.atual && setDiaSelecionado(cel.iso)}
+                  title={ehHoje ? tr('Hoje', 'Today', 'Hoy') : undefined}
                 >
                   {cel.dia}
                 </span>
@@ -187,9 +251,11 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
         </div>
 
         <div className="card-gray">
-          <h3 style={{ fontSize: '20px', marginBottom: '12px' }}>Próximos eventos</h3>
+          <h3 style={{ fontSize: '20px', marginBottom: '12px' }}>
+            {tr('Próximos eventos', 'Upcoming events', 'Próximos eventos')}
+          </h3>
           {eventosOrdenados.length === 0 ? (
-            <p style={{ color: '#475569', fontSize: '14px' }}>Nenhum evento marcado.</p>
+            <p style={{ color: 'var(--mut)', fontSize: '14px' }}>{t('dash_nenhum_evento')}</p>
           ) : (
             eventosOrdenados.map((ev) => (
               <div className="event-item" key={ev.id} style={{ justifyContent: 'space-between' }}>
@@ -199,14 +265,14 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
                   </div>
                   <div>
                     <strong style={{ fontSize: '15px', display: 'block' }}>{ev.titulo}</strong>
-                    <small style={{ color: '#475569', fontSize: '13px' }}>
+                    <small style={{ color: 'var(--mut)', fontSize: '13px' }}>
                       {formatarData(ev.data)} - {ev.horario}
                     </small>
                   </div>
                 </div>
                 {isAdmin && (
                   <button className="mini danger" onClick={() => excluirEvento(ev.id)}>
-                    Excluir
+                    {tr('Excluir', 'Delete', 'Eliminar')}
                   </button>
                 )}
               </div>
