@@ -184,7 +184,11 @@ function Notas({
 
     setDisciplinaDestaqueId(null);
     setMensagem(
-      `Dados de ${alunoAtual?.nome || 'aluno'} salvos com sucesso no ${semestreFmt}!`
+      tr(
+        `Dados de ${alunoAtual?.nome || 'aluno'} salvos com sucesso no ${semestreFmt}!`,
+        `Grades for ${alunoAtual?.nome || 'student'} saved successfully for ${semestreFmt}!`,
+        `¡Datos de ${alunoAtual?.nome || 'alumno'} guardados con éxito en ${semestreFmt}!`
+      )
     );
   };
 
@@ -435,18 +439,27 @@ function Notas({
         >
           <div>
             <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-              Boletim — {alunoAtual ? alunoAtual.nome : usuarioLogado?.nome} ({semestreFmt})
+              {tr('Boletim', 'Report Card', 'Boletín')} —{' '}
+              {alunoAtual ? alunoAtual.nome : usuarioLogado?.nome} ({semestreFmt})
             </h3>
             <p className="sub">
               {isAdmin
-                ? `Avaliações lançadas: ${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} (2 avaliações por matéria ativa)`
-                : `${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} avaliações registradas no ${semestreFmt}`}
+                ? tr(
+                    `Avaliações lançadas: ${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} (2 avaliações por matéria ativa)`,
+                    `Recorded assessments: ${avaliacoesLancadasAluno} of ${avaliacoesPossiveisAluno} (2 assessments per active subject)`,
+                    `Evaluaciones registradas: ${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} (2 evaluaciones por materia activa)`
+                  )
+                : tr(
+                    `${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} avaliações registradas no ${semestreFmt}`,
+                    `${avaliacoesLancadasAluno} of ${avaliacoesPossiveisAluno} assessments recorded in ${semestreFmt}`,
+                    `${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} evaluaciones registradas en ${semestreFmt}`
+                  )}
             </p>
           </div>
 
           {isAdmin && alunos.length > 0 && (
             <button type="submit" className="btn">
-              Salvar ({semestreFmt})
+              {tr('Salvar', 'Save', 'Guardar')} ({semestreFmt})
             </button>
           )}
         </div>
@@ -467,13 +480,13 @@ function Notas({
           <table>
             <thead>
               <tr>
-                <th>Código</th>
-                <th>Disciplina</th>
-                <th>Carga Horária</th>
-                <th>1ª Avaliação</th>
-                <th>2ª Avaliação</th>
-                <th>Média</th>
-                <th>Situação</th>
+                <th>{tr('Código', 'Code', 'Código')}</th>
+                <th>{tr('Disciplina', 'Subject', 'Asignatura')}</th>
+                <th>{tr('Carga Horária', 'Workload', 'Carga Horaria')}</th>
+                <th>{tr('1ª Avaliação', '1st Assessment', '1ª Evaluación')}</th>
+                <th>{tr('2ª Avaliação', '2nd Assessment', '2ª Evaluación')}</th>
+                <th>{tr('Média', 'Average', 'Promedio')}</th>
+                <th>{tr('Situação', 'Status', 'Situación')}</th>
               </tr>
             </thead>
             <tbody>
@@ -541,10 +554,10 @@ function Notas({
                       <td>
                         <span className={`tag ${aprovado ? '' : 'b'}`}>
                           {!registrada
-                            ? 'Não registrado'
+                            ? tr('Não registrado', 'Not recorded', 'No registrado')
                             : aprovado
-                            ? 'Aprovado'
-                            : 'Em atenção'}
+                            ? tr('Aprovado', 'Approved', 'Aprobado')
+                            : tr('Em atenção', 'Needs attention', 'En atención')}
                         </span>
                       </td>
                     </tr>
@@ -554,7 +567,11 @@ function Notas({
               {linhasBoletim.length === 0 && (
                 <tr>
                   <td colSpan="7" style={{ textAlign: 'center', color: 'var(--mut)' }}>
-                    Nenhuma disciplina ativa cadastrada neste curso.
+                    {tr(
+                      'Nenhuma disciplina ativa cadastrada neste curso.',
+                      'No active subjects registered in this course.',
+                      'Ninguna asignatura activa registrada en este curso.'
+                    )}
                   </td>
                 </tr>
               )}
