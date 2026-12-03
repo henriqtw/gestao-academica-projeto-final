@@ -238,7 +238,7 @@ function Disciplinas({
         <div>
           <h1>{t('disc_titulo')}</h1>
           <p className="sub">
-            {cursoAtivo ? `🎓 ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
+            {cursoAtivo ? ` ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
             {t('disc_sub')}
           </p>
         </div>

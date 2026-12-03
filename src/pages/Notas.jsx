@@ -261,7 +261,7 @@ function Notas({
               : tr('Minhas Notas', 'My Grades', 'Mis Notas')}
           </h1>
           <p className="sub">
-            {cursoAtivo ? `🎓 ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
+            {cursoAtivo ? ` ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
             {isAdmin
               ? tr(
                   `Lançamentos exclusivos do ${semestreFmt}`,

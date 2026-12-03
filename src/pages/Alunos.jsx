@@ -312,7 +312,7 @@ function Alunos({
         <div>
           <h1>{t('alunos_titulo')}</h1>
           <p className="sub">
-            {cursoAtivo ? `🎓 ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
+            {cursoAtivo ? ` ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
             {t('alunos_sub')}
           </p>
         </div>
