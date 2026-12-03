@@ -396,7 +396,7 @@ function Dashboard({
         </div>
       )}
 
-      {/* KPIs DINÂMICOS (WRAPPER EXTERNO PARA NÃO SOBRESCREVER O DISPLAY: GRID DE .grid-3) */}
+      {/* KPIs DINÂMICOS */}
       <div className={isAdmin ? '' : 'desktop-only'}>
         <div className={`grid-3 ${isAdmin ? 'admin-mobile-kpis' : ''}`}>
           <div
@@ -404,28 +404,16 @@ function Dashboard({
             style={{ cursor: 'pointer' }}
             onClick={() => setTelaAtiva(isAdmin ? 'alunos' : 'notas')}
           >
-            <h3>
-              {isAdmin
-                ? tr('Alunos', 'Students', 'Alumnos')
-                : `${tr('Média Geral', 'Overall Average', 'Promedio General')} (${semestreFmt})`}
-            </h3>
+            <h3>{isAdmin ? 'Alunos' : `Média Geral (${semestreFmt})`}</h3>
             <div className="kpi-value">
               {isAdmin ? alunos.length : temNotas ? mediaGeral : '—'}
             </div>
             <div className="kpi-foot">
               {isAdmin
-                ? `${alunosAtivos} ${tr('ativos', 'active', 'activos')} • ${disciplinasDoSemestre.length} ${tr('matérias no curso', 'subjects in course', 'materias en el curso')}`
+                ? `${alunosAtivos} ativos • ${disciplinasDoSemestre.length} matérias no curso`
                 : temNotas
-                ? tr(
-                    `Calculada sobre ${materiasComAlgumLancamento} matérias lançadas`,
-                    `Calculated across ${materiasComAlgumLancamento} graded subjects`,
-                    `Calculado sobre ${materiasComAlgumLancamento} materias registradas`
-                  )
-                : tr(
-                    'Nenhuma nota lançada neste semestre',
-                    'No grades recorded this semester',
-                    'Ninguna nota registrada este semestre'
-                  )}
+                ? `Calculada sobre ${materiasComAlgumLancamento} matérias lançadas`
+                : 'Nenhuma nota lançada neste semestre'}
             </div>
           </div>
 
@@ -436,14 +424,13 @@ function Dashboard({
               irParaNotas(escopoAlunoId !== 'todos' ? Number(escopoAlunoId) : null, null)
             }
           >
-            <h3>{tr('Avaliações Lançadas', 'Recorded Assessments', 'Evaluaciones Registradas')}</h3>
+            <h3>Avaliações Lançadas</h3>
             <div className="kpi-value">
               {totalAvaliacoesLancadas} / {totalAvaliacoesPossiveis}
             </div>
             <div className="kpi-foot">
-              {percentualLancado}% {tr('concluído', 'completed', 'completado')} •{' '}
-              {materiasComAlgumLancamento} {tr('lançadas', 'recorded', 'registradas')},{' '}
-              {materiasNaoLancadas} {tr('não lançadas', 'pending', 'pendientes')}
+              {percentualLancado}% concluído • {materiasComAlgumLancamento} lançadas,{' '}
+              {materiasNaoLancadas} não lançadas
             </div>
           </div>
 
@@ -456,11 +443,7 @@ function Dashboard({
               )
             }
           >
-            <h3>
-              {isAdmin
-                ? tr('Matérias Ativas', 'Active Subjects', 'Materias Activas')
-                : `${tr('Frequência', 'Attendance', 'Asistencia')} (${semestreFmt})`}
-            </h3>
+            <h3>{isAdmin ? 'Matérias Ativas' : `Frequência (${semestreFmt})`}</h3>
             <div className="kpi-value">
               {isAdmin
                 ? disciplinasDoSemestre.length
@@ -470,14 +453,10 @@ function Dashboard({
             </div>
             <div className="kpi-foot">
               {isAdmin
-                ? tr(
-                    `${disciplinasDoSemestre.length * 2} avaliações por aluno (2 por matéria)`,
-                    `${disciplinasDoSemestre.length * 2} assessments per student (2 per subject)`,
-                    `${disciplinasDoSemestre.length * 2} evaluaciones por alumno (2 por materia)`
-                  )
+                ? `${disciplinasDoSemestre.length * 2} avaliações por aluno (2 por matéria)`
                 : freqRegistradaAluno
-                ? tr('Mínimo exigido: 75%', 'Minimum required: 75%', 'Mínimo exigido: 75%')
-                : tr('Frequência ainda não registrada', 'Attendance not recorded yet', 'Asistencia aún no registrada')}
+                ? 'Mínimo exigido: 75%'
+                : 'Frequência ainda não registrada'}
             </div>
           </div>
         </div>
@@ -487,7 +466,7 @@ function Dashboard({
       {isAdmin && (
         <div className="mobile-only" style={{ marginTop: '18px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#132577', marginBottom: '12px' }}>
-            {tr('Status de Lançamentos', 'Grading Status', 'Estado de Registros')} ({percentualLancado}%)
+            Status de Lançamentos ({percentualLancado}%)
           </h3>
 
           <button
@@ -498,8 +477,7 @@ function Dashboard({
             }
           >
             <span>
-              {tr('Lançar Notas', 'Record Grades', 'Registrar Notas')} ({totalAvaliacoesLancadas}/
-              {totalAvaliacoesPossiveis} {tr('avaliações', 'assessments', 'evaluaciones')})
+              Lançar Notas ({totalAvaliacoesLancadas}/{totalAvaliacoesPossiveis} avaliações)
             </span>
             <span>→</span>
           </button>
@@ -509,10 +487,7 @@ function Dashboard({
             className="tool-list-btn"
             onClick={() => setTelaAtiva('disciplinas')}
           >
-            <span>
-              {tr('Matérias', 'Subjects', 'Materias')} ({disciplinasDoSemestre.length}{' '}
-              {tr('ativas', 'active', 'activas')})
-            </span>
+            <span>Matérias ({disciplinasDoSemestre.length} ativas)</span>
             <span>→</span>
           </button>
 
@@ -549,21 +524,12 @@ function Dashboard({
             >
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-                  {tr('Desempenho por Disciplina', 'Performance by Subject', 'Rendimiento por Asignatura')} —{' '}
-                  {semestreFmt}
+                  Desempenho por Disciplina — {semestreFmt}
                 </h3>
                 <p className="sub">
                   {isAdmin
-                    ? tr(
-                        `Clique em uma barra para inspecionar ou lançar notas (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} matérias com lançamento)`,
-                        `Click a bar to inspect or record grades (${materiasComAlgumLancamento} of ${disciplinasDoSemestre.length} subjects graded)`,
-                        `Haz clic en una barra para revisar o registrar notas (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} materias registradas)`
-                      )
-                    : tr(
-                        `Clique em uma barra para ver os detalhes da disciplina (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} matérias lançadas)`,
-                        `Click a bar to view subject details (${materiasComAlgumLancamento} of ${disciplinasDoSemestre.length} subjects graded)`,
-                        `Haz clic en una barra para ver los detalles (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} materias registradas)`
-                      )}
+                    ? `Clique em uma barra para inspecionar ou lançar notas (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} matérias com lançamento)`
+                    : `Clique em uma barra para ver os detalhes da disciplina (${materiasComAlgumLancamento} de ${disciplinasDoSemestre.length} matérias lançadas)`}
                 </p>
               </div>
               <button
@@ -573,7 +539,7 @@ function Dashboard({
                   irParaNotas(escopoAlunoId !== 'todos' ? Number(escopoAlunoId) : null, null)
                 }
               >
-                {tr('Abrir Boletim', 'Open Report Card', 'Abrir Boletín')}
+                Abrir Boletim
               </button>
             </div>
 
@@ -589,9 +555,8 @@ function Dashboard({
                 }}
               >
                 <span>
-                  {tr('Progresso de Lançamentos', 'Grading Progress', 'Progreso de Registros')}:{' '}
-                  {totalAvaliacoesLancadas} {tr('de', 'of', 'de')} {totalAvaliacoesPossiveis}{' '}
-                  {tr('avaliações', 'assessments', 'evaluaciones')}
+                  Progresso de Lançamentos: {totalAvaliacoesLancadas} de{' '}
+                  {totalAvaliacoesPossiveis} avaliações
                 </span>
                 <span>{percentualLancado}%</span>
               </div>
@@ -645,8 +610,8 @@ function Dashboard({
                       }}
                       title={`${item.disciplina.nome}: ${
                         registrada
-                          ? `${tr('Média', 'Average', 'Promedio')} ${item.media.toFixed(1)} (${item.avaliacoesLancadas}/${item.avaliacoesEsperadas} ${tr('avaliações', 'assessments', 'evaluaciones')})`
-                          : tr('Não lançada neste semestre', 'Not graded this semester', 'No registrada este semestre')
+                          ? `Média ${item.media.toFixed(1)} (${item.avaliacoesLancadas}/${item.avaliacoesEsperadas} avaliações)`
+                          : 'Não lançada neste semestre'
                       }`}
                     />
                   </div>
@@ -704,16 +669,16 @@ function Dashboard({
                     {disciplinaDetalhe.disciplina.nome}
                   </strong>
                   <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
-                    {tr('Avaliações lançadas', 'Recorded assessments', 'Evaluaciones registradas')}:{' '}
+                    Avaliações lançadas:{' '}
                     <strong>
-                      {disciplinaDetalhe.avaliacoesLancadas} {tr('de', 'of', 'de')}{' '}
+                      {disciplinaDetalhe.avaliacoesLancadas} de{' '}
                       {disciplinaDetalhe.avaliacoesEsperadas}
                     </strong>{' '}
-                    • {tr('Média', 'Average', 'Promedio')}:{' '}
+                    • Média:{' '}
                     <strong>
                       {disciplinaDetalhe.media !== null
                         ? disciplinaDetalhe.media.toFixed(1)
-                        : tr('Não lançada', 'Pending', 'Pendiente')}
+                        : 'Não lançada'}
                     </strong>
                     {disciplinaDetalhe.regUnico && (
                       <>
@@ -745,16 +710,16 @@ function Dashboard({
                   >
                     {isAdmin
                       ? disciplinaDetalhe.statusLancamento === 'pendente'
-                        ? tr('Lançar Nota', 'Record Grade', 'Registrar Nota')
-                        : tr('Editar Nota', 'Edit Grade', 'Editar Nota')
-                      : tr('Ver no Boletim', 'View Report Card', 'Ver en Boletín')}
+                        ? 'Lançar Nota'
+                        : 'Editar Nota'
+                      : 'Ver no Boletim'}
                   </button>
                   <button
                     type="button"
                     className="mini"
                     onClick={() => setDisciplinaSelecionadaId(null)}
                   >
-                    {tr('Fechar', 'Close', 'Cerrar')}
+                    Fechar
                   </button>
                 </div>
               </div>
@@ -774,15 +739,13 @@ function Dashboard({
                   marginBottom: '10px',
                 }}
               >
-                <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-                  {tr('Agenda Acadêmica', 'Academic Schedule', 'Agenda Académica')}
-                </h3>
+                <h3 style={{ fontSize: '18px', fontWeight: 800 }}>Agenda Acadêmica</h3>
                 <button
                   type="button"
                   className="mini"
                   onClick={() => setTelaAtiva('calendario')}
                 >
-                  {tr('Abrir', 'Open', 'Abrir')}
+                  Abrir
                 </button>
               </div>
 
@@ -807,7 +770,7 @@ function Dashboard({
               style={{ width: '100%', marginTop: '14px' }}
               onClick={() => setTelaAtiva('calendario')}
             >
-              {tr('Ver Calendário Completo', 'View Full Calendar', 'Ver Calendario Completo')}
+              Ver Calendário Completo
             </button>
           </div>
         </div>
@@ -825,21 +788,12 @@ function Dashboard({
           >
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-                {tr(
-                  'Controle de Matérias e Lançamentos',
-                  'Subjects & Grading Overview',
-                  'Control de Materias y Registros'
-                )}{' '}
-                — {semestreFmt}
+                Controle de Matérias e Lançamentos — {semestreFmt}
               </h3>
               <p className="sub">
-                {disciplinasDoSemestre.length}{' '}
-                {tr('matérias ativas', 'active subjects', 'materias activas')} (
-                {totalAvaliacoesPossiveis}{' '}
-                {tr('avaliações esperadas', 'expected assessments', 'evaluaciones esperadas')}) •{' '}
-                {materiasComAlgumLancamento}{' '}
-                {tr('com lançamento e', 'graded and', 'registradas y')} {materiasNaoLancadas}{' '}
-                {tr('não lançadas', 'pending', 'pendientes')}
+                {disciplinasDoSemestre.length} matérias ativas ({totalAvaliacoesPossiveis}{' '}
+                avaliações esperadas) • {materiasComAlgumLancamento} com lançamento e{' '}
+                {materiasNaoLancadas} não lançadas
               </p>
             </div>
 
@@ -849,21 +803,21 @@ function Dashboard({
                 className={filtroStatus === 'todas' ? 'btn' : 'mini'}
                 onClick={() => setFiltroStatus('todas')}
               >
-                {tr('Todas', 'All', 'Todas')} ({statusPorDisciplina.length})
+                Todas ({statusPorDisciplina.length})
               </button>
               <button
                 type="button"
                 className={filtroStatus === 'lancadas' ? 'btn' : 'mini'}
                 onClick={() => setFiltroStatus('lancadas')}
               >
-                {tr('Lançadas', 'Graded', 'Registradas')} ({materiasComAlgumLancamento})
+                Lançadas ({materiasComAlgumLancamento})
               </button>
               <button
                 type="button"
                 className={filtroStatus === 'pendentes' ? 'btn' : 'mini'}
                 onClick={() => setFiltroStatus('pendentes')}
               >
-                {tr('Não Lançadas / Parciais', 'Pending / Partial', 'Pendientes / Parciales')} (
+                Não Lançadas / Parciais (
                 {
                   statusPorDisciplina.filter((i) => i.statusLancamento !== 'lancada')
                     .length
@@ -877,18 +831,18 @@ function Dashboard({
             <table>
               <thead>
                 <tr>
-                  <th>{tr('Código', 'Code', 'Código')}</th>
-                  <th>{tr('Disciplina', 'Subject', 'Asignatura')}</th>
-                  <th>{tr('Avaliações Lançadas', 'Recorded Assessments', 'Evaluaciones Registradas')}</th>
+                  <th>Código</th>
+                  <th>Disciplina</th>
+                  <th>Avaliações Lançadas</th>
                   {escopoAlunoId !== 'todos' && (
                     <>
-                      <th>{tr('1ª Avaliação', '1st Assessment', '1ª Evaluación')}</th>
-                      <th>{tr('2ª Avaliação', '2nd Assessment', '2ª Evaluación')}</th>
+                      <th>1ª Avaliação</th>
+                      <th>2ª Avaliação</th>
                     </>
                   )}
-                  <th>{tr('Média', 'Average', 'Promedio')}</th>
-                  <th>{tr('Status de Lançamento', 'Grading Status', 'Estado de Registro')}</th>
-                  <th>{tr('Ação', 'Action', 'Acción')}</th>
+                  <th>Média</th>
+                  <th>Status de Lançamento</th>
+                  <th>Ação</th>
                 </tr>
               </thead>
               <tbody>
@@ -909,7 +863,7 @@ function Dashboard({
                         <strong>{disciplina.nome}</strong>
                       </td>
                       <td>
-                        {avaliacoesLancadas} {tr('de', 'of', 'de')} {avaliacoesEsperadas}
+                        {avaliacoesLancadas} de {avaliacoesEsperadas}
                       </td>
                       {escopoAlunoId !== 'todos' && (
                         <>
@@ -939,10 +893,10 @@ function Dashboard({
                           }`}
                         >
                           {statusLancamento === 'lancada'
-                            ? tr('Lançada', 'Graded', 'Registrada')
+                            ? 'Lançada'
                             : statusLancamento === 'parcial'
-                            ? tr('Parcial', 'Partial', 'Parcial')
-                            : tr('Não lançada', 'Pending', 'Pendiente')}
+                            ? 'Parcial'
+                            : 'Não lançada'}
                         </span>
                       </td>
                       <td>
@@ -958,9 +912,9 @@ function Dashboard({
                         >
                           {isAdmin
                             ? statusLancamento === 'pendente'
-                              ? tr('Lançar', 'Record', 'Registrar')
-                              : tr('Editar', 'Edit', 'Editar')
-                            : tr('Ver Boletim', 'View Report Card', 'Ver Boletín')}
+                              ? 'Lançar'
+                              : 'Editar'
+                            : 'Ver Boletim'}
                         </button>
                       </td>
                     </tr>
@@ -973,11 +927,7 @@ function Dashboard({
                       colSpan={escopoAlunoId !== 'todos' ? 8 : 6}
                       style={{ textAlign: 'center', color: 'var(--mut)' }}
                     >
-                      {tr(
-                        `Nenhuma matéria encontrada para este filtro no ${semestreFmt}.`,
-                        `No subjects found for this filter in ${semestreFmt}.`,
-                        `No se encontraron materias para este filtro en ${semestreFmt}.`
-                      )}
+                      Nenhuma matéria encontrada para este filtro no {semestreFmt}.
                     </td>
                   </tr>
                 )}
@@ -989,4 +939,5 @@ function Dashboard({
     </>
   );
 }
+
 export default Dashboard;
