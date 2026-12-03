@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 function calcularMediaNotas(nota1, nota2) {
   const validas = [];
@@ -25,7 +26,20 @@ function Notas({
   preSelecao = null,
   cursoAtivo,
 }) {
+  const { idioma } = useLanguage();
+  const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
+  const formatarSemestre = (sem) => {
+    if (!sem) return '';
+    if (idioma === 'en') {
+      return sem
+        .replace('1º Semestre', '1st Semester')
+        .replace('2º Semestre', '2nd Semester');
+    }
+    return sem;
+  };
+
   const isAdmin = usuarioLogado?.tipo === 'Admin';
+  const semestreFmt = formatarSemestre(semestre);
 
   const alunoLogadoNoCurso = !isAdmin
     ? alunos.find((a) => String(a.id) === String(usuarioLogado?.id)) || alunos[0]
@@ -170,7 +184,7 @@ function Notas({
 
     setDisciplinaDestaqueId(null);
     setMensagem(
-      `Dados de ${alunoAtual?.nome || 'aluno'} salvos com sucesso no ${semestre}!`
+      `Dados de ${alunoAtual?.nome || 'aluno'} salvos com sucesso no ${semestreFmt}!`
     );
   };
 
@@ -237,12 +251,24 @@ function Notas({
     <>
       <div className="sub-top-bar">
         <div>
-          <h1>{isAdmin ? 'Gerenciar Notas e Frequência' : 'Minhas Notas'}</h1>
+          <h1>
+            {isAdmin
+              ? tr('Gerenciar Notas e Frequência', 'Manage Grades & Attendance', 'Gestionar Notas y Asistencia')
+              : tr('Minhas Notas', 'My Grades', 'Mis Notas')}
+          </h1>
           <p className="sub">
             {cursoAtivo ? `🎓 ${cursoAtivo.nome} (${cursoAtivo.sala}) • ` : ''}
             {isAdmin
-              ? `Lançamentos exclusivos do ${semestre}`
-              : `Boletim e frequência referentes ao ${semestre}`}
+              ? tr(
+                  `Lançamentos exclusivos do ${semestreFmt}`,
+                  `Grade records for ${semestreFmt}`,
+                  `Registros exclusivos de ${semestreFmt}`
+                )
+              : tr(
+                  `Boletim e frequência referentes ao ${semestreFmt}`,
+                  `Report card and attendance for ${semestreFmt}`,
+                  `Boletín y asistencia correspondientes a ${semestreFmt}`
+                )}
           </p>
         </div>
         <select
@@ -250,8 +276,8 @@ function Notas({
           value={semestre}
           onChange={(e) => setSemestre(e.target.value)}
         >
-          <option value="1º Semestre (2026)">1º Semestre (2026)</option>
-          <option value="2º Semestre (2026)">2º Semestre (2026)</option>
+          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
+          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
         </select>
       </div>
 
@@ -259,31 +285,45 @@ function Notas({
         <div className="card" style={{ marginBottom: '22px' }}>
           <div className="row">
             <div>
-              <label>Buscar Aluno (nome, matrícula ou turma)</label>
+              <label>
+                {tr(
+                  'Buscar Aluno (nome, matrícula ou turma)',
+                  'Search Student (name, ID, or class)',
+                  'Buscar Alumno (nombre, matrícula o grupo)'
+                )}
+              </label>
               <input
                 value={buscaAluno}
                 onChange={(e) => setBuscaAluno(e.target.value)}
-                placeholder="Filtrar lista de alunos..."
+                placeholder={tr(
+                  'Filtrar lista de alunos...',
+                  'Filter student list...',
+                  'Filtrar lista de alumnos...'
+                )}
               />
             </div>
             <div>
-              <label>Selecionar Aluno *</label>
+              <label>{tr('Selecionar Aluno *', 'Select Student *', 'Seleccionar Alumno *')}</label>
               <select
                 value={alunoSelecionadoId}
                 onChange={(e) => setAlunoSelecionadoId(Number(e.target.value))}
               >
                 {alunosFiltrados.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.nome} — Matrícula: {a.matricula} ({a.turma})
+                    {a.nome} — {tr('Matrícula', 'ID', 'Matrícula')}: {a.matricula} ({a.turma})
                   </option>
                 ))}
                 {alunosFiltrados.length === 0 && (
-                  <option value="">Nenhum aluno neste curso</option>
+                  <option value="">
+                    {tr('Nenhum aluno neste curso', 'No students in this course', 'Ningún alumno en este curso')}
+                  </option>
                 )}
               </select>
             </div>
             <div>
-              <label>Frequência — {semestre} (%)</label>
+              <label>
+                {tr('Frequência', 'Attendance', 'Asistencia')} — {semestreFmt} (%)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -291,7 +331,7 @@ function Notas({
                 step="1"
                 value={frequenciaInput}
                 onChange={(e) => setFrequenciaInput(e.target.value)}
-                placeholder="Não registrada"
+                placeholder={tr('Não registrada', 'Not recorded', 'No registrada')}
               />
             </div>
           </div>
@@ -300,16 +340,24 @@ function Notas({
 
       <div className="grid-3">
         <div className="kpi-card">
-          <h3>Média Geral — {semestre}</h3>
+          <h3>
+            {tr('Média Geral', 'Overall Average', 'Promedio General')} — {semestreFmt}
+          </h3>
           <div className="kpi-value">{mediaGeral !== null ? mediaGeral : '—'}</div>
           <div className="kpi-foot">
-            {avaliacoesLancadasAluno} de {avaliacoesPossiveisAluno} avaliações lançadas (2 por
-            matéria)
+            {avaliacoesLancadasAluno} {tr('de', 'of', 'de')} {avaliacoesPossiveisAluno}{' '}
+            {tr(
+              'avaliações lançadas (2 por matéria)',
+              'assessments recorded (2 per subject)',
+              'evaluaciones registradas (2 por materia)'
+            )}
           </div>
         </div>
 
         <div className="kpi-card">
-          <h3>Frequência — {semestre}</h3>
+          <h3>
+            {tr('Frequência', 'Attendance', 'Asistencia')} — {semestreFmt}
+          </h3>
           <div
             className="kpi-value"
             style={{
@@ -320,15 +368,21 @@ function Notas({
           </div>
           <div className="kpi-foot">
             {!freqTemRegistro
-              ? 'Ainda não registrada neste semestre'
+              ? tr(
+                  'Ainda não registrada neste semestre',
+                  'Not recorded yet this semester',
+                  'Aún no registrada este semestre'
+                )
               : freqAprovada
-              ? 'Mínimo exigido: 75%'
-              : 'Abaixo do mínimo de 75%'}
+              ? tr('Mínimo exigido: 75%', 'Minimum required: 75%', 'Mínimo exigido: 75%')
+              : tr('Abaixo do mínimo de 75%', 'Below the 75% minimum', 'Por debajo del mínimo de 75%')}
           </div>
         </div>
 
         <div className="kpi-card">
-          <h3>Situação — {semestre}</h3>
+          <h3>
+            {tr('Situação', 'Status', 'Situación')} — {semestreFmt}
+          </h3>
           <div
             className="kpi-value"
             style={{
@@ -341,17 +395,29 @@ function Notas({
             }}
           >
             {mediaGeral === null && !freqTemRegistro
-              ? 'Não registrado'
+              ? tr('Não registrado', 'Not recorded', 'No registrado')
               : aprovadoGeral
-              ? 'Aprovado'
-              : 'Em atenção'}
+              ? tr('Aprovado', 'Approved', 'Aprobado')
+              : tr('Em atenção', 'Needs attention', 'En atención')}
           </div>
           <div className="kpi-foot">
             {mediaGeral === null && !freqTemRegistro
-              ? 'Aguardando lançamentos do semestre'
+              ? tr(
+                  'Aguardando lançamentos do semestre',
+                  'Awaiting semester records',
+                  'Esperando registros del semestre'
+                )
               : freqTemRegistro && !freqAprovada
-              ? 'Reprovado por frequência (menor que 75%)'
-              : 'Média mínima: 6,0 | Freq. mínima: 75%'}
+              ? tr(
+                  'Reprovado por frequência (menor que 75%)',
+                  'Failed due to attendance (below 75%)',
+                  'Reprobado por asistencia (menor a 75%)'
+                )
+              : tr(
+                  'Média mínima: 6,0 | Freq. mínima: 75%',
+                  'Min. average: 6.0 | Min. attendance: 75%',
+                  'Promedio mínimo: 6,0 | Asist. mínima: 75%'
+                )}
           </div>
         </div>
       </div>
@@ -369,18 +435,18 @@ function Notas({
         >
           <div>
             <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-              Boletim — {alunoAtual ? alunoAtual.nome : usuarioLogado?.nome} ({semestre})
+              Boletim — {alunoAtual ? alunoAtual.nome : usuarioLogado?.nome} ({semestreFmt})
             </h3>
             <p className="sub">
               {isAdmin
                 ? `Avaliações lançadas: ${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} (2 avaliações por matéria ativa)`
-                : `${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} avaliações registradas no ${semestre}`}
+                : `${avaliacoesLancadasAluno} de ${avaliacoesPossiveisAluno} avaliações registradas no ${semestreFmt}`}
             </p>
           </div>
 
           {isAdmin && alunos.length > 0 && (
             <button type="submit" className="btn">
-              Salvar ({semestre})
+              Salvar ({semestreFmt})
             </button>
           )}
         </div>
