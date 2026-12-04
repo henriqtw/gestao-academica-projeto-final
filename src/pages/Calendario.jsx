@@ -36,6 +36,7 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
   const [mesAtual, setMesAtual] = useState(hoje.getMonth());
   const [anoAtual, setAnoAtual] = useState(hoje.getFullYear());
   const [diaSelecionado, setDiaSelecionado] = useState(hojeISO);
+  const [modalDiaAberto, setModalDiaAberto] = useState(false);
 
   const [titulo, setTitulo] = useState('');
   const [dataEvento, setDataEvento] = useState(hojeISO);
@@ -111,6 +112,7 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
       },
       ...prev,
     ]);
+    setDiaSelecionado(dataEvento);
     setTitulo('');
     setMensagem(
       tr(
@@ -130,7 +132,29 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
     return `${d}/${m}`;
   };
 
+  const formatarDataCompleta = (iso) => {
+    if (!iso) return '';
+    const [a, m, d] = iso.split('-');
+    return `${d}/${m}/${a}`;
+  };
+
+  const traduzirTipo = (tipoEvento) => {
+    if (tipoEvento === 'Prova') return tr('Prova', 'Exam', 'Examen');
+    if (tipoEvento === 'Trabalho') return tr('Trabalho', 'Assignment', 'Trabajo');
+    return tr('Reunião', 'Meeting', 'Reunión');
+  };
+
+  const eventosDoDia = eventos.filter((ev) => ev.data === diaSelecionado);
   const eventosOrdenados = [...eventos].sort((a, b) => a.data.localeCompare(b.data));
+
+  const handleCliqueDia = (cel) => {
+    if (!cel.atual) return;
+    setDiaSelecionado(cel.iso);
+    const possuiEventos = eventos.some((ev) => ev.data === cel.iso);
+    if (possuiEventos) {
+      setModalDiaAberto(true);
+    }
+  };
 
   return (
     <>
@@ -232,16 +256,26 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
             ))}
 
             {celulas.map((cel, idx) => {
-              const temEvento = cel.atual && eventos.some((ev) => ev.data === cel.iso);
+              const eventosNaData = cel.atual
+                ? eventos.filter((ev) => ev.data === cel.iso)
+                : [];
+              const temEvento = eventosNaData.length > 0;
               const selecionado = cel.atual && cel.iso === diaSelecionado;
               const ehHoje = cel.atual && cel.iso === hojeISO;
+
               return (
                 <span
                   key={idx}
                   className={`cal-day ${!cel.atual ? 'dim' : ''} ${selecionado ? 'active' : ''} ${temEvento ? 'has-event' : ''}`}
                   style={ehHoje && !selecionado ? { border: '2px solid #2f6df0', fontWeight: 'bold' } : undefined}
-                  onClick={() => cel.atual && setDiaSelecionado(cel.iso)}
-                  title={ehHoje ? tr('Hoje', 'Today', 'Hoy') : undefined}
+                  onClick={() => handleCliqueDia(cel)}
+                  title={
+                    temEvento
+                      ? `${eventosNaData.length} ${tr('evento(s) — clique para ver', 'event(s) — click to view', 'evento(s) — clic para ver')}`
+                      : ehHoje
+                      ? tr('Hoje', 'Today', 'Hoy')
+                      : undefined
+                  }
                 >
                   {cel.dia}
                 </span>
@@ -251,6 +285,64 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
         </div>
 
         <div className="card-gray">
+          {eventosDoDia.length > 0 && (
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #dbeafe',
+                borderLeft: '4px solid #2f6df0',
+                borderRadius: '12px',
+                padding: '14px',
+                marginBottom: '18px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '10px',
+                }}
+              >
+                <strong style={{ fontSize: '15px', color: '#0f172a' }}>
+                  {tr('Eventos em', 'Events on', 'Eventos el')} {formatarDataCompleta(diaSelecionado)} ({eventosDoDia.length})
+                </strong>
+                <button
+                  type="button"
+                  className="mini"
+                  onClick={() => setModalDiaAberto(true)}
+                >
+                  {tr('Expandir', 'Expand', 'Ampliar')}
+                </button>
+              </div>
+
+              {eventosDoDia.map((ev) => (
+                <div
+                  className="event-item"
+                  key={`sel-${ev.id}`}
+                  style={{ justifyContent: 'space-between', marginBottom: '8px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div className="event-icon">
+                      {ev.tipo === 'Prova' ? '📅' : ev.tipo === 'Trabalho' ? '📄' : '👥'}
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: '14px', display: 'block' }}>{ev.titulo}</strong>
+                      <small style={{ color: 'var(--mut)', fontSize: '12px' }}>
+                        {traduzirTipo(ev.tipo)} • {ev.horario}
+                      </small>
+                    </div>
+                  </div>
+                  {isAdmin && (
+                    <button className="mini danger" onClick={() => excluirEvento(ev.id)}>
+                      {tr('Excluir', 'Delete', 'Eliminar')}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           <h3 style={{ fontSize: '20px', marginBottom: '12px' }}>
             {tr('Próximos eventos', 'Upcoming events', 'Próximos eventos')}
           </h3>
@@ -280,6 +372,110 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
           )}
         </div>
       </div>
+
+      {modalDiaAberto && eventosDoDia.length > 0 && (
+        <div
+          onClick={() => setModalDiaAberto(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '16px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              padding: '24px',
+              width: '100%',
+              maxWidth: '480px',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.18)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingBottom: '12px',
+                marginBottom: '16px',
+                borderBottom: '1px solid #e2e8f0',
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>
+                  {tr('Eventos do dia', 'Events on', 'Eventos del día')} {formatarDataCompleta(diaSelecionado)}
+                </h3>
+                <small style={{ color: '#64748b' }}>
+                  {eventosDoDia.length}{' '}
+                  {eventosDoDia.length === 1
+                    ? tr('evento agendado', 'scheduled event', 'evento programado')
+                    : tr('eventos agendados', 'scheduled events', 'eventos programados')}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="mini"
+                onClick={() => setModalDiaAberto(false)}
+                aria-label={tr('Fechar', 'Close', 'Cerrar')}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {eventosDoDia.map((ev) => (
+                <div
+                  className="event-item"
+                  key={`modal-${ev.id}`}
+                  style={{
+                    justifyContent: 'space-between',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: 0,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div className="event-icon">
+                      {ev.tipo === 'Prova' ? '📅' : ev.tipo === 'Trabalho' ? '📄' : '👥'}
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: '15px', display: 'block' }}>{ev.titulo}</strong>
+                      <small style={{ color: 'var(--mut)', fontSize: '13px' }}>
+                        {traduzirTipo(ev.tipo)} • {ev.horario}
+                      </small>
+                    </div>
+                  </div>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="mini danger"
+                      onClick={() => excluirEvento(ev.id)}
+                    >
+                      {tr('Excluir', 'Delete', 'Eliminar')}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setModalDiaAberto(false)}
+              >
+                {tr('Fechar', 'Close', 'Cerrar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
