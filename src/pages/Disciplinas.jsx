@@ -6,11 +6,9 @@ function Disciplinas({
   setDisciplinas,
   notas,
   setNotas,
-  semestre,
-  setSemestre,
   cursoAtivo,
 }) {
-  const { t, idioma, formatarSemestre } = useLanguage();
+  const { t, idioma } = useLanguage();
   const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
 
   const [busca, setBusca] = useState('');
@@ -141,14 +139,6 @@ function Disciplinas({
               </p>
             )}
           </div>
-          <select
-            className="semester-select"
-            value={semestre}
-            onChange={(e) => setSemestre(e.target.value)}
-          >
-            <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-            <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-          </select>
         </div>
 
         <form className="card-gray" onSubmit={handleSalvar}>
@@ -242,14 +232,6 @@ function Disciplinas({
             {t('disc_sub')}
           </p>
         </div>
-        <select
-          className="semester-select"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
       </div>
 
       <div className="bar">
