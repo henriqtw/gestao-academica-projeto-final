@@ -23,14 +23,7 @@ function Notificacoes({ notificacoes, setNotificacoes, semestre, setSemestre }) 
             )}
           </p>
         </div>
-        <select
-          className="semester-select"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
+
       </div>
 
       <div className="bar">

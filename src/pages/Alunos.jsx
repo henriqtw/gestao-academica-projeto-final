@@ -316,14 +316,6 @@ function Alunos({
             {t('alunos_sub')}
           </p>
         </div>
-        <select
-          className="semester-select"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
       </div>
 
       {mensagem && (

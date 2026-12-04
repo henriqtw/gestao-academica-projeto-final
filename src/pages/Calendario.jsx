@@ -23,8 +23,8 @@ const DIAS_SEMANA_IDIOMA = {
   es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
 };
 
-function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre, setNotificacoes }) {
-  const { t, idioma, formatarSemestre } = useLanguage();
+function Calendario({ eventos, setEventos, usuarioLogado, setNotificacoes }) {
+  const { t, idioma } = useLanguage();
   const tr = (pt, en, es) => (idioma === 'en' ? en : idioma === 'es' ? es : pt);
 
   const isAdmin = usuarioLogado?.tipo === 'Admin';
@@ -46,7 +46,6 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
   const [tipo, setTipo] = useState('Prova');
   const [mensagem, setMensagem] = useState('');
 
-  // Garante que datas em qualquer formato ("YYYY-MM-DD", com hora ou "DD/MM/YYYY") sejam comparadas corretamente
   const normalizarData = (dataStr) => {
     if (!dataStr) return '';
     const limpa = String(dataStr).trim().slice(0, 10);
@@ -199,14 +198,6 @@ function Calendario({ eventos, setEventos, usuarioLogado, semestre, setSemestre,
                 )}
           </p>
         </div>
-        <select
-          className="semester-select"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
       </div>
 
       {isAdmin && (

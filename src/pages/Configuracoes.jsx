@@ -545,14 +545,6 @@ function Configuracoes({
           <h1>{t('config_titulo')}</h1>
           <p className="sub">{t('config_sub')}</p>
         </div>
-        <select
-          className="semester-select"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
       </div>
 
       <div className="tabs-pill">

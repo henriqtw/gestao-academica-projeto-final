@@ -72,14 +72,6 @@ function Perfil({
           <h1 style={{ color: 'var(--heading, #132577)' }}>{t('perfil_titulo')}</h1>
           <p className="sub">{t('perfil_sub')}</p>
         </div>
-        <select
-          className="semester-select desktop-only"
-          value={semestre}
-          onChange={(e) => setSemestre(e.target.value)}
-        >
-          <option value="1º Semestre (2026)">{formatarSemestre('1º Semestre (2026)')}</option>
-          <option value="2º Semestre (2026)">{formatarSemestre('2º Semestre (2026)')}</option>
-        </select>
       </div>
 
       {mensagem && (
