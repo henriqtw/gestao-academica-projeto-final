@@ -1,16 +1,52 @@
-# React + Vite
+# 📚 SABER — Sistema Acadêmico de Boletins e Avaliações Regionais
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> *Educação que conecta resultados.*
 
-Currently, two official plugins are available:
+O **SABER** é uma aplicação web desenvolvida em **React** para gestão acadêmica multiperfil, conectando administradores e estudantes em um ambiente unificado para acompanhamento de notas, frequências, metas pessoais e calendário escolar.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+🔗 **Acesse a aplicação online:** [https://gestao-academica-projeto-final.onrender.com](https://gestao-academica-projeto-final.onrender.com)
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🖼️ Visão Geral da Interface
 
-## Expanding the Oxlint configuration
+### 🔐 Autenticação e Cadastro Multiperfil
+Tela de acesso com suporte para entrada rápida e alternância instantânea de idioma (**PT**, **EN**, **ES**).
+![Tela de Login do SABER](./screenshots/login.png)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### 🛠️ Painel do Administrador
+Visão gerencial completa com filtros por aluno, curso e semestre, indicadores (KPIs) em tempo real, gráfico de desempenho por disciplina, agenda acadêmica e controle de lançamentos.
+![Dashboard do Administrador](./screenshots/homepage.png)
+
+### 🎓 Painel do Aluno
+Boletim interativo com cálculo automático de média geral, acompanhamento de frequência mínima (75%), status de aprovação em tempo real e acesso rápido às metas e avaliações.
+![Dashboard do Aluno](./screenshots/homealuno.png)
+
+---
+
+## ✨ Principais Funcionalidades
+
+* **Gestão Multiperfil (Admin e Aluno):**
+  * **Administrador:** Cadastro de alunos, gerenciamento de disciplinas, lançamento de notas (1ª e 2ª avaliação) e controle de frequência por semestre.
+  * **Aluno:** Consulta de boletim individual, situação acadêmica automática (*Aprovado*, *Em atenção* ou *Não registrado*), acompanhamento de objetivos e calendário de provas/trabalhos.
+* **Sincronização em Tempo Real:** Todo lançamento realizado pelo administrador reflete imediatamente nos gráficos, médias e tabelas do respectivo estudante.
+* **Internacionalização Nativa (`PT` | `EN` | `ES`):** Alternância dinâmica entre Português, Inglês e Espanhol diretamente na barra superior via **React Context API**, sem recarregar a página.
+* **Regras de Negócio Automatizadas:** Cálculo dinâmico de médias e validação cruzada entre nota mínima (`6,0`) e frequência mínima exigida (`75%`).
+* **Persistência de Dados:** Armazenamento estruturado no `localStorage` do navegador, mantendo os registros salvos entre sessões sem necessidade de servidor externo.
+* **Design Responsivo:** Layout adaptado tanto para telas Desktop (gráficos comparativos e tabelas completas) quanto para dispositivos Mobile (cards compactos e acesso rápido).
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+* **React** (Hooks: `useState`, `useEffect`, `useContext`)
+* **Vite** (Build e servidor de desenvolvimento)
+* **JavaScript (ES6+)**
+* **CSS3** (Layout responsivo com Grid e Flexbox)
+* **LocalStorage API** (Persistência relacional em memória no navegador)
+* **Render** (Hospedagem e Deploy Contínuo / CI-CD)
+
+---
+
+## 📂 Estrutura de Pastas
+
